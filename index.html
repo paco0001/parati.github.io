@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Galaxia con Cometas 🌠</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&display=swap');
+
+  body {
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    height: 100vh;
+    background: radial-gradient(ellipse at bottom, #0d0d1a 0%, #000000 100%);
+    color: #fff;
+    font-family: "Dancing Script", cursive;
+  }
+
+  h1 {
+    position: absolute;
+    top: 5%;
+    width: 90%;
+    left: 50%;
+    transform: translateX(-50%);
+    text-align: center;
+    font-size: 2.5rem;
+    color: #d8a8ff;
+    text-shadow: 0 0 10px rgba(200, 100, 255, 0.9),
+                 0 0 20px rgba(150, 0, 255, 0.8);
+    z-index: 10;
+    opacity: 0;
+    animation: aparecerTexto 3s ease forwards;
+    line-height: 1.5;
+  }
+
+  @keyframes aparecerTexto {
+    from { opacity: 0; transform: translateX(-50%) translateY(-20px); }
+    to   { opacity: 1; transform: translateX(-50%) translateY(0); }
+  }
+
+  canvas {
+    display: block;
+    position: absolute;
+    top: 0;
+    left: 0;
+  }
+
+  /* Flor en el centro */
+  .flor {
+    position: absolute;
+    bottom: 5%;
+    left: 50%;
+    transform: translateX(-50%) scale(0.5);
+    max-height: 70%;
+    opacity: 0;
+    animation: aparecer 3s ease forwards, viento 6s ease-in-out infinite alternate 3s;
+    z-index: 20;
+  }
+
+  @keyframes aparecer {
+    0%   { opacity: 0; transform: translateX(-50%) scale(0.5); }
+    100% { opacity: 1; transform: translateX(-50%) scale(1); }
+  }
+
+  @keyframes viento {
+    0%   { transform: translateX(-50%) rotate(-2deg) translateY(0px) scale(1); }
+    50%  { transform: translateX(-50%) rotate(2deg) translateY(-5px) scale(1); }
+    100% { transform: translateX(-50%) rotate(-2deg) translateY(0px) scale(1); }
+  }
+
+  /* Botón de música */
+  #playButton {
+    position: absolute;
+    top: 90%;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 10px 20px;
+    font-size: 18px;
+    cursor: pointer;
+    background: #d8a8ff;
+    border: none;
+    border-radius: 10px;
+    color: #000;
+    z-index: 30;
+    box-shadow: 0 0 10px rgba(216, 168, 255, 0.7);
+  }
+</style>
+</head>
+<body>
+
+<h1>
+  Hoy, un día donde se dedican flores amarillas, un color que se roba todas las miradas,  
+  a mí solo me suena el morado, así como tu nombre,  
+  un color único que no sigue modas, único, así como vos.
+</h1>
+
+<canvas id="canvas"></canvas>
+
+<img src="img/m.png" alt="Flor mágica" class="flor">
+
+<!-- Botón para reproducir música -->
+<button id="playButton">Reproducir música 🌸</button>
+
+<!-- Audio -->
+<audio id="miAudio" loop>
+  <source src="img/mora.mp3" type="audio/mpeg">
+  Tu navegador no soporta audio.
+</audio>
+
+<script>
+  // Animación de cometas
+  const canvas = document.getElementById("canvas");
+  const ctx = canvas.getContext("2d");
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+
+  class Cometa {
+    constructor() { this.reset(); }
+    reset() {
+      this.x = Math.random() * canvas.width;
+      this.y = Math.random() * -canvas.height;
+      this.size = Math.random() * 2 + 1;
+      this.speedY = Math.random() * 2 + 1;
+      this.speedX = Math.random() * 1 - 0.5;
+      this.opacity = Math.random();
+    }
+    draw() {
+      ctx.fillStyle = `rgba(255,255,255,${this.opacity})`;
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    update() {
+      this.y += this.speedY;
+      this.x += this.speedX;
+      if(this.y > canvas.height) this.reset();
+      this.draw();
+    }
+  }
+
+  const cometas = [];
+  for(let i=0;i<150;i++){
+    cometas.push(new Cometa());
+  }
+
+  function animate(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    for(let c of cometas){ c.update(); }
+    requestAnimationFrame(animate);
+  }
+  animate();
+
+  window.addEventListener('resize', () => {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  });
+
+  // Música con botón
+  const playButton = document.getElementById("playButton");
+  const miAudio = document.getElementById("miAudio");
+
+  playButton.addEventListener("click", () => {
+    miAudio.play();
+    playButton.style.display = "none"; // Oculta el botón después de reproducir
+  });
+</script>
+</body>
+</html>
